@@ -1,0 +1,31 @@
+composer create-project laravel/laravel .
+composer require laravel/ui
+php artisan ui vue --auth
+npm install
+npm install -D vue
+npm install -D vue-router
+
+vi config/app.php
+==
+'timezone' => 'Asia/Tokyo',
+'locale' => 'ja',
+==
+
+vi .env
+==
+DB_DATABASE=dblogue
+DB_USERNAME=app
+DB_PASSWORD=app01
+==
+
+php artisan migrate
+npm run dev
+php artisan serve
+http://localhost:8000/
+
+// s3
+composer require aws/aws-sdk-php
+composer require league/flysystem-aws-s3-v3 --with-all-dependencies
+
+// bq
+composer require google/cloud-bigquery

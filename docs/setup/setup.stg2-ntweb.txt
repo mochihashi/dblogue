@@ -1,0 +1,55 @@
+mysql> create database dblogue;
+mysql < users.dmp
+
+cd /etc/httpd/conf/
+cp -a httpd.conf httpd.conf.20240413
+vi httpd.conf
+--
+User app
+Group app
+DirectoryIndex index.html index.php
+AllowOverride All
+--
+
+php artisan key:generate
+でエラーが出るので、phpを最新にした
+
+amazon-linux-extras | grep php
+で php8.1 が見つかった
+
+yum remove php*
+amazon-linux-extras enable php8.1
+yum clean metadata
+yum install php-cli php-pdo php-fpm php-json php-mysqlnd
+yum install php-mbstring
+yum install php-xml
+
+これで
+php artisan key:generate
+が動いた
+
+/*
+ * php-fpmに対応する
+ */
+mkdir -p /run/php-fpm
+chown -R app:app /run/php-fpm
+chown -R app:app /var/log/php-fpm
+
+cd /etc/php-fpm.d/
+cp -a www.conf www.conf.org
+vi www.conf
+--
+user = app
+group = app
+--
+
+cp -a /usr/lib/systemd/system/php-fpm.service /etc/systemd/system/php-fpm.service
+vi /etc/systemd/system/php-fpm.service
+--
+[Service]
+User=app
+Group=app
+--
+systemctl daemon-reload
+systemctl enable php-fpm
+systemctl restart php-fpm
